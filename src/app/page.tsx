@@ -38,9 +38,9 @@ export default function NeonNoughtsAndCrosses() {
         );
       }
       const winnerIcon = winner === 'X' ? (
-        <X className="inline-block h-8 w-8 text-primary" strokeWidth={3} />
+        <X className="inline-block h-8 w-8 text-primary" strokeWidth={3.5} />
       ) : (
-        <Circle className="inline-block h-8 w-8 text-accent" strokeWidth={3} />
+        <Circle className="inline-block h-8 w-8 text-accent" strokeWidth={3.5} />
       );
       return (
         <h2 className="flex animate-fade-in items-center justify-center gap-2 text-3xl font-bold text-secondary-foreground">
@@ -49,9 +49,9 @@ export default function NeonNoughtsAndCrosses() {
       );
     }
     const nextPlayerIcon = xIsNext ? (
-      <X className="inline-block h-8 w-8 text-primary" strokeWidth={3} />
+      <X className="inline-block h-8 w-8 text-primary" strokeWidth={3.5} />
     ) : (
-      <Circle className="inline-block h-8 w-8 text-accent" strokeWidth={3} />
+      <Circle className="inline-block h-8 w-8 text-accent" strokeWidth={3.5} />
     );
     return (
       <h2 className="flex items-center justify-center gap-2 text-3xl font-bold text-muted-foreground">
@@ -72,7 +72,7 @@ export default function NeonNoughtsAndCrosses() {
           </h1>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 md:gap-4">
+        <div className="w-64 grid grid-cols-3 gap-4 md:w-96 md:gap-6">
           {board.map((value, i) => (
             <Square
               key={i}
