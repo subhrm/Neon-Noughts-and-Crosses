@@ -1,19 +1,40 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { X, Circle, RefreshCw } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { X, Circle, RefreshCw, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Square } from '@/components/game/square';
 import { calculateWinner } from '@/lib/game-logic';
 import type { SquareValue } from '@/lib/game-logic';
+import { Confetti } from '@/components/game/confetti';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 
 export default function NeonNoughtsAndCrosses() {
   const [board, setBoard] = useState<SquareValue[]>(Array(9).fill(null));
   const [xIsNext, setXIsNext] = useState<boolean>(true);
+  const [showConfetti, setShowConfetti] = useState<boolean>(false);
+  
+  const [winsX, setWinsX] = useLocalStorage('winsX', 0);
+  const [winsO, setWinsO] = useLocalStorage('winsO', 0);
+  const [draws, setDraws] = useLocalStorage('draws', 0);
 
   const gameResult = useMemo(() => calculateWinner(board), [board]);
   const winner = gameResult?.winner;
   const winningLine = gameResult?.line || [];
+
+  useEffect(() => {
+    if (winner) {
+      if (winner === 'X') {
+        setWinsX(winsX + 1);
+        setShowConfetti(true);
+      } else if (winner === 'O') {
+        setWinsO(winsO + 1);
+        setShowConfetti(true);
+      } else if (winner === 'draw') {
+        setDraws(draws + 1);
+      }
+    }
+  }, [winner]);
 
   const handleClick = (i: number) => {
     if (winner || board[i]) {
@@ -28,7 +49,14 @@ export default function NeonNoughtsAndCrosses() {
   const handlePlayAgain = () => {
     setBoard(Array(9).fill(null));
     setXIsNext(true);
+    setShowConfetti(false);
   };
+  
+  const handleResetHistory = () => {
+    setWinsX(0);
+    setWinsO(0);
+    setDraws(0);
+  }
 
   const renderStatus = () => {
     if (winner) {
@@ -62,7 +90,8 @@ export default function NeonNoughtsAndCrosses() {
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
-      <main className="flex flex-col items-center justify-center gap-8">
+      {showConfetti && <Confetti />}
+      <main className="flex w-full max-w-md flex-col items-center justify-center gap-8">
         <div className="text-center">
           <h1 className="text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl">
             Neon <span className="text-accent">Noughts</span>
@@ -72,7 +101,7 @@ export default function NeonNoughtsAndCrosses() {
           </h1>
         </div>
 
-        <div className="w-64 grid grid-cols-3 gap-4 md:w-96 md:gap-6">
+        <div className="grid w-full grid-cols-3 gap-4 md:gap-6">
           {board.map((value, i) => (
             <Square
               key={i}
@@ -85,18 +114,44 @@ export default function NeonNoughtsAndCrosses() {
 
         <div className="h-10">{renderStatus()}</div>
 
-        <div className="h-16">
-          {winner && (
-            <Button
-              onClick={handlePlayAgain}
-              size="lg"
-              className="animate-fade-in gap-2 transition-transform duration-300 hover:scale-105"
-              variant="default"
-            >
-              <RefreshCw className="h-5 w-5" /> Play Again
-            </Button>
-          )}
+        <div className="flex w-full flex-col items-center justify-center gap-4">
+            <div className="flex w-full max-w-sm justify-around rounded-lg bg-muted/40 p-4 text-secondary-foreground">
+                <div className="flex items-center gap-2">
+                    <X className="h-6 w-6 text-primary" strokeWidth={3.5} />
+                    <span className="text-2xl font-bold">{winsX}</span>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <span className="text-xl font-bold">Draws</span>
+                    <span className="text-2xl font-bold">{draws}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Circle className="h-6 w-6 text-accent" strokeWidth={3.5} />
+                    <span className="text-2xl font-bold">{winsO}</span>
+                </div>
+            </div>
+
+            <div className="flex h-16 w-full items-center justify-center gap-4">
+                {winner && (
+                    <Button
+                    onClick={handlePlayAgain}
+                    size="lg"
+                    className="animate-fade-in gap-2 transition-transform duration-300 hover:scale-105"
+                    variant="default"
+                    >
+                    <RefreshCw className="h-5 w-5" /> Play Again
+                    </Button>
+                )}
+                 <Button
+                    onClick={handleResetHistory}
+                    size="lg"
+                    className="gap-2 transition-transform duration-300 hover:scale-105"
+                    variant="secondary"
+                    >
+                    <History className="h-5 w-5" /> Reset
+                </Button>
+            </div>
         </div>
+
       </main>
       <footer className="absolute bottom-4 text-center text-sm text-muted-foreground">
         <p>A classic game with a neon twist. Click a square to begin.</p>

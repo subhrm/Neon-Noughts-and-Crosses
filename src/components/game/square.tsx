@@ -47,7 +47,7 @@ export function Square({ value, onClick, isWinning }: SquareProps) {
             isWinning && `animate-pulse ${glowClass}`
           )}
         >
-          {PlayerIcon && <PlayerIcon strokeWidth={3.5} className="h-full w-full" />}
+          {PlayerIcon && <PlayerIcon strokeWidth={4} className="h-full w-full" />}
         </div>
       </button>
     </div>
