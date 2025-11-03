@@ -41,7 +41,7 @@ export function Square({ value, onClick, isWinning }: SquareProps) {
       >
         <div
           className={cn(
-            'h-1/2 w-1/2 transition-transform duration-300 ease-out',
+            'h-2/3 w-2/3 transition-transform duration-300 ease-out',
             value ? 'scale-100' : 'scale-0',
             colorClass,
             isWinning && `animate-pulse ${glowClass}`
