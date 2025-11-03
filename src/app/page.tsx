@@ -21,6 +21,8 @@ export default function NeonNoughtsAndCrosses() {
   const gameResult = useMemo(() => calculateWinner(board), [board]);
   const winner = gameResult?.winner;
   const winningLine = gameResult?.line || [];
+  
+  const gameStarted = useMemo(() => board.some(square => square !== null), [board]);
 
   useEffect(() => {
     if (winner) {
@@ -153,9 +155,11 @@ export default function NeonNoughtsAndCrosses() {
         </div>
 
       </main>
-      <footer className="absolute bottom-4 text-center text-sm text-muted-foreground">
-        <p>A classic game with a neon twist. Click a square to begin.</p>
-      </footer>
+      {!gameStarted && (
+        <footer className="absolute bottom-4 text-center text-sm text-muted-foreground">
+            <p>A classic game with a neon twist. Click a square to begin.</p>
+        </footer>
+      )}
     </div>
   );
 }
