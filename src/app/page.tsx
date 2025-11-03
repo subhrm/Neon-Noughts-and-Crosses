@@ -36,7 +36,7 @@ export default function NeonNoughtsAndCrosses() {
   const gameStarted = useMemo(() => board.some(square => square !== null), [board]);
 
   useEffect(() => {
-    if (winner && players) {
+    if (winner && players && gameState === 'playing') {
       if (winner === 'draw') {
         setScores(s => ({ ...s, draws: (s.draws || 0) + 1 }));
       } else {
@@ -46,7 +46,7 @@ export default function NeonNoughtsAndCrosses() {
       }
       setGameState('gameover');
     }
-  }, [winner, players, setScores]);
+  }, [winner, players, setScores, gameState]);
   
   const handleStartGame = () => {
     if (!player1Name || !player2Name) return;
@@ -61,6 +61,9 @@ export default function NeonNoughtsAndCrosses() {
     if(!scores[player1Name]) setScores(s => ({ ...s, [player1Name]: 0 }));
     if(!scores[player2Name]) setScores(s => ({ ...s, [player2Name]: 0 }));
 
+    setBoard(Array(9).fill(null));
+    setCurrentPlayer('X');
+    setShowConfetti(false);
     setGameState('playing');
   };
 
@@ -93,9 +96,11 @@ export default function NeonNoughtsAndCrosses() {
   };
   
   const handleResetHistory = () => {
-    if(player1Name) setScores(s => ({...s, [player1Name]: 0}));
-    if(player2Name) setScores(s => ({...s, [player2Name]: 0}));
-    setScores(s => ({...s, draws: 0}));
+    if(players) {
+        const p1 = players['X'];
+        const p2 = players['O'];
+        setScores({ [p1]: 0, [p2]: 0, draws: 0 });
+    }
   };
   
   const handleNewPlayers = () => {
