@@ -16,7 +16,6 @@ type GameState = 'setup' | 'playing' | 'gameover';
 type Scores = { [key: string]: number };
 
 export default function NeonNoughtsAndCrosses() {
-  const [gameState, setGameState] = useState<GameState>('setup');
   const [board, setBoard] = useState<SquareValue[]>(Array(9).fill(null));
   const [currentPlayer, setCurrentPlayer] = useState<Player>('X');
   const [showConfetti, setShowConfetti] = useState<boolean>(false);
@@ -28,6 +27,8 @@ export default function NeonNoughtsAndCrosses() {
   const [starter, setStarter] = useLocalStorage<Player | null>('starter', null);
 
   const [scores, setScores] = useLocalStorage<Scores>('scores', { draws: 0 });
+
+  const [gameState, setGameState] = useState<GameState>(() => (player1Name && player2Name ? 'playing' : 'setup'));
   
   const gameResult = useMemo(() => calculateWinner(board), [board]);
   const winner = gameResult?.winner;
@@ -97,8 +98,9 @@ export default function NeonNoughtsAndCrosses() {
   
   const handleResetHistory = () => {
     if(players) {
-        const p1 = players['X'];
-        const p2 = players['O'];
+        // This is tricky because players object can change order
+        const p1 = player1Name;
+        const p2 = player2Name;
         setScores({ [p1]: 0, [p2]: 0, draws: 0 });
     }
   };
@@ -269,3 +271,5 @@ export default function NeonNoughtsAndCrosses() {
     </div>
   );
 }
+
+    
